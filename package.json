@@ -1,0 +1,87 @@
+{
+  "name": "local-llbot-control",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "dsh-go 原生插件：手机面板起停 LLBot / LuckyLilliaBot（direct 纯协议），显示 WebUI、OneBot、QQ 登录与二维码。",
+  "license": "MIT",
+  "author": "Xie-ZJY",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xie-ZJY/dsh-go-llbot-control.git"
+  },
+  "homepage": "https://github.com/Xie-ZJY/dsh-go-llbot-control#readme",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "LLB 通道",
+      "en": "LLB chain"
+    },
+    "icon": "robot",
+    "wants": [],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "llb-panel",
+          "label": {
+            "zh": "LLB",
+            "en": "LLB"
+          },
+          "icon": "robot",
+          "effect": {
+            "type": "open",
+            "page": "panel:llb-status"
+          }
+        }
+      ],
+      "panels": [
+        {
+          "id": "llb-status",
+          "title": {
+            "zh": "LLB 通道",
+            "en": "LLB chain"
+          },
+          "icon": "robot",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        },
+        {
+          "id": "llb-qr",
+          "title": {
+            "zh": "登录二维码",
+            "en": "Login QR"
+          },
+          "icon": "qr",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        },
+        {
+          "id": "llb-log",
+          "title": {
+            "zh": "LLB 日志",
+            "en": "LLB log"
+          },
+          "icon": "document",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}

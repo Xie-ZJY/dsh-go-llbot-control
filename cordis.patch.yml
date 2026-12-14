@@ -1,0 +1,4 @@
+# 一个 entry：原生面板 + 胶囊 + 状态条都在 lib/index.js 里注册。
+- insert:
+    - id: local-llbot-control
+      name: local-llbot-control
