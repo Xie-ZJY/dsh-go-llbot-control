@@ -1,10 +1,13 @@
 {
   "name": "local-llbot-control",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
-  "description": "dsh-go 原生插件：手机面板起停 LLBot / LuckyLilliaBot（direct 纯协议），显示 WebUI、OneBot、QQ 登录与二维码。",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "description": "dsh-go 原生插件：可靠起停 LLBot / LuckyLilliaBot（direct 纯协议），显示进程树、WebUI、OneBot、QQ 登录与二维码。",
   "license": "MIT",
   "author": "Xie-ZJY",
   "repository": {
@@ -23,8 +26,8 @@
   "dshGo": {
     "v": 1,
     "title": {
-      "zh": "LLB 通道",
-      "en": "LLB chain"
+      "zh": "LLB 控制",
+      "en": "LLB control"
     },
     "icon": "robot",
     "wants": [],
@@ -43,12 +46,19 @@
           }
         }
       ],
+      "composer.strip": [
+        {
+          "id": "llb-strip",
+          "icon": "robot",
+          "panel": "llb-status"
+        }
+      ],
       "panels": [
         {
           "id": "llb-status",
           "title": {
-            "zh": "LLB 通道",
-            "en": "LLB chain"
+            "zh": "LLB 控制",
+            "en": "LLB control"
           },
           "icon": "robot",
           "placement": [

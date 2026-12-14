@@ -1,0 +1,6 @@
+{
+  "name": "fake-llbot",
+  "version": "9.0.13",
+  "type": "module",
+  "private": true
+}
