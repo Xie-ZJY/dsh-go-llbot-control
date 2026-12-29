@@ -4,6 +4,14 @@
 
 日期按北京时间（UTC+8）记录。ZIP 用户升级时请覆盖整个插件目录，随后在 dsh-go 的「引擎」页重启引擎。
 
+## [v0.4.2](https://github.com/Xie-ZJY/dsh-go-llbot-control/releases/tag/v0.4.2) · 2026-12-30
+
+[与 v0.4.1 比较](https://github.com/Xie-ZJY/dsh-go-llbot-control/compare/v0.4.1...v0.4.2)
+
+- 控制台和诊断信息分别标注 LLBot 本体与控制插件版本，停机时也能查看。
+- 插件文件更新后，如果加载的版本和磁盘版本不一致，控制台底部提示重启引擎。
+- 继续使用单列原生布局，启停操作移到运行状态下方，QQ 和服务状态放在进程详情之前。
+
 ## [v0.4.1](https://github.com/Xie-ZJY/dsh-go-llbot-control/releases/tag/v0.4.1) · 2026-12-30
 
 [与 v0.4.0 比较](https://github.com/Xie-ZJY/dsh-go-llbot-control/compare/v0.4.0...v0.4.1)

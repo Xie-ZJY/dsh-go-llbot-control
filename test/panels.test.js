@@ -9,17 +9,20 @@ const caps = { locale: 'zh-CN', components: ['collapsible', 'tabs', 'badge'] }
 
 test('control panel keeps a single status and visible details without themed cards', () => {
   const { children } = statusPanel({}, caps)
-  assert.deepEqual(children.map(n => n.type), ['metric', 'keyValue', 'callout', 'actions', 'actions', 'text'])
-  assert.deepEqual(children[1].items.map(([, value]) => value.$), [
-    'data.procText', 'data.sourceText', 'data.loginText', 'data.webuiText',
-    'data.onebotText', 'data.qrText', 'data.versionText',
+  assert.deepEqual(children.map(n => n.type), ['metric', 'actions', 'keyValue', 'callout', 'actions', 'keyValue', 'text'])
+  assert.deepEqual(children[2].items.map(([, value]) => value.$), [
+    'data.loginText', 'data.webuiText', 'data.onebotText',
   ])
+  assert.deepEqual(children[5].items.map(([, value]) => value.$), [
+    'data.procText', 'data.sourceText', 'data.versionText', 'data.pluginVersionText',
+  ])
+  assert.deepEqual(children[5].items.slice(-2).map(([label]) => label), ['LLBot 版本', '插件版本'])
 })
 
 test('control buttons stay in the same order in both languages', () => {
   for (const locale of ['zh-CN', 'en-US']) {
     const { children } = statusPanel({}, { ...caps, locale })
-    assert.deepEqual(actions(children[3].items), ['start', 'stop', 'restart', 'refresh'])
+    assert.deepEqual(actions(children[1].items), ['start', 'stop', 'restart', 'refresh'])
     assert.deepEqual(actions(children[4].items), ['open-qr', 'open-log'])
   }
 })
