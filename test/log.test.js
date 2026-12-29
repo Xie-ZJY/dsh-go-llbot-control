@@ -1,3 +1,7 @@
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { RuntimeInfo } from '../lib/runtime-info.js'
+import { binDirOf, cleanup, makeFixture } from './helpers.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { isDisplayable, redactLine } from '../lib/controller.js'
@@ -44,4 +48,28 @@ test('redaction removes tokens, bearer values and query secrets', () => {
   const signToken = redactLine('[I] direct [SignToken] acquired "DIDVYKulaZ/I" ttl=86400s')
   assert.ok(!signToken.includes('DIDVYKulaZ/I'))
   assert.match(signToken, /acquired "•••"/)
+})
+
+test('quoted JSON keys and short tokens are redacted', () => {
+  assert.equal(redactLine('{"token":"abc","api_key":"secret123"}'), '{"token":"•••","api_key":"•••"}')
+})
+
+test('login nickname survives a UTF-8 character split between two scans', async t => {
+  const fx = await makeFixture()
+  t.after(() => cleanup(null, fx.root))
+  const bin = binDirOf(fx.root)
+  const dir = join(bin, 'data', 'logs')
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, 'llbot-test.log')
+  const message = Buffer.from('[I] [MobileLogin] Login successful! UIN=123456 UID=u_x nick="小鲸鱼"\n')
+  const split = message.indexOf('鲸') + 1
+  writeFileSync(file, message.subarray(0, split))
+  const info = new RuntimeInfo(bin, join(bin, 'control.log'), {})
+  info.update()
+  assert.equal(info.state.login, false)
+  appendFileSync(file, message.subarray(split))
+  info.update()
+  assert.equal(info.state.nick, '小鲸鱼')
+  info.reset()
+  assert.equal(info.state.nick, null)
 })

@@ -258,3 +258,25 @@ test('diagnostics never include the OneBot token and stay within the copy limit'
     await cleanup(c, fx.root)
   }
 })
+
+test('missing Node executable releases the lock and permits a retry', async t => {
+  const fx = await makeFixture()
+  const c = makeController(fx, { nodePath: join(fx.root, 'missing-node') })
+  t.after(() => cleanup(c, fx.root))
+  await assert.rejects(c.start(), { code: 'start-failed' })
+  assert.equal(c.busy, false)
+  assert.equal(c.hasProcesses(), false)
+  assert.equal(c.startBlocker(), null)
+  c._nodePath = process.execPath
+  assert.equal((await c.restart()).ready, true)
+  await c.stop()
+})
+
+test('a surviving manager must not masquerade as a successful start', async t => {
+  const fx = await makeFixture()
+  const c = makeController(fx)
+  t.after(() => cleanup(null, fx.root))
+  c._scanProcesses = () => [{ type: 'manager', pid: 102, startTicks: 2 }]
+  c._portOpen = async () => true
+  await assert.rejects(c._waitForSupervisor(101, 1), { code: 'start-failed' })
+})

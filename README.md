@@ -77,13 +77,15 @@ dsh plugin --profile web remove local-llbot-control
 ## 设计要点（启动 / 停止为什么稳）
 
 - **进程树按命令行 + 工作目录识别**：`llbot.js`（主控）→ `llbot-manager.js`（管理）→ `llbot-core.js`（实例）。
-  同时识别插件启动和外部启动的进程；僵尸进程（Z）不算活着，避免「停了却一直显示有进程」。
+  只识别 Node 实际执行的入口，不把编辑器、预加载模块或其他脚本的参数算进去。忽略僵尸进程；
+  发送信号前再次核对入口、角色和启动时钟。外部启动时建议使用 `node /绝对路径/llbot.js`，
+  或进入 `bin/llbot` 后运行 `node llbot.js`。无法识别的 Node 参数会让插件放弃接管。
 - **状态来自硬证据**：`/proc` 里的进程、WebSocket/HTTP 端口探测、LLBot 的日志与会话文件；
   不靠上一次点按的内存状态。引擎重启后新控制器会通过 `/proc` 和状态文件把还在跑的 LLBot 接回来。
 - **停止是三段式**：先给主控发 `SIGTERM`，让它通知管理器优雅关实例、关 WebUI；
   等足 30 秒后才对仍然存在的进程逐个 `SIGKILL`。不用 `pkill -f`，不依赖进程组，也不碰别的目录的 LLBot。
 - **可注入失败路径的自测**：`npm test` 用假 LLBot 覆盖了优雅停止、忽略 SIGTERM、主控被杀后残留管理器 / 实例、
-  外部启动、并发启动、重启、端口占用、启动失败、引擎重载接管、二维码与日志脱敏等 16 个场景。
+  外部启动、并发启动、重启、端口占用、启动失败、引擎重载接管、二维码与日志脱敏等场景。
 - **引擎退出后 LLBot 继续跑**：子进程 `detached` + `unref`，stdio 落到文件；父进程死了也不会 EPIPE。
   下次加载自动接管；要停就点「停止」。
 - **3 秒 handler 上限**：启动 / 停止 / 重启都走 `pending`，`result` 只回 `toast` + `patch`；
@@ -106,9 +108,17 @@ dsh plugin --profile web remove local-llbot-control
 
 ## 开发 / 测试
 
+- `lib/controller.js`：启停互斥、进程归属、就绪等待与状态切换。
+- `lib/processes.js`、`lib/endpoints.js`：进程表识别、信号复核、端口配置和探测。
+- `lib/runtime-info.js`、`lib/logparse.js`：日志增量读取、登录状态、二维码和版本。
+- `lib/index.js`、`lib/views.js`、`lib/feed.js`：动作注册、双语展示、面板和状态条共享轮询。
+
+测试使用临时目录里的假 LLBot，不需要 QQ 账号。打包需 Python 3，仅包含插件运行文件、说明和许可证。
+
 ```sh
 npm test
 node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --app 1.9.2
+python3 scripts/package.py
 ```
 
 ## 已测环境
