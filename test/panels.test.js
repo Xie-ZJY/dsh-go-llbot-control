@@ -1,38 +1,33 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { statusPanel, statusData, qrPanel, qrData, logPanel, logData } from '../lib/panels.js'
+import { statusPanel, qrPanel, qrData, logPanel, logData } from '../lib/panels.js'
 import { QR_PLACEHOLDER } from '../lib/views.js'
 
 const actions = items => items.map(item => item.action)
-const status = (state, extra = {}, busy = false) => statusData({ state, ...extra }, busy, true)
 
-test('only offers lifecycle actions valid for the current state', () => {
-  assert.deepEqual(actions(status('stopped').controls), ['start', 'refresh'])
-  assert.deepEqual(actions(status('running').controls), ['refresh', 'restart', 'stop'])
-  assert.deepEqual(actions(status('residual').controls), ['stop', 'refresh'])
-  assert.deepEqual(actions(status('starting').controls), ['refresh', 'stop'])
-  for (const state of ['missing', 'stopping']) assert.deepEqual(actions(status(state).controls), ['refresh'])
-  assert.deepEqual(actions(status('running', {}, true).controls), ['refresh'])
-})
+const caps = { locale: 'zh-CN', components: ['collapsible', 'tabs', 'badge'] }
 
-test('offers QR login before generation and hides it when online', () => {
-  const waiting = status('running', { qrAvailable: false })
-  assert.ok(actions(waiting.shortcuts).includes('open-qr'))
-  const online = status('running', { loggedIn: true, accountText: 'Demo' })
-  assert.equal(online.qqCaption, 'Demo')
-  assert.ok(!actions(online.shortcuts).includes('open-qr'))
-  assert.equal(online.qqTone, 'good')
-})
-
-test('service rows are read-only and show ports without address actions', () => {
-  const up = status('running', {
-    webuiText: '就绪 · 5099', webuiReady: true, onebotText: '未配置',
-  })
-  assert.deepEqual(up.services, [
-    { label: 'WebUI', value: '就绪 · 5099', tone: 'good' },
-    { label: 'OneBot', value: '未配置', tone: 'muted' },
+test('control panel keeps a single status and visible details without themed cards', () => {
+  const { children } = statusPanel({}, caps)
+  assert.deepEqual(children.map(n => n.type), ['metric', 'keyValue', 'callout', 'actions', 'actions', 'text'])
+  assert.deepEqual(children[1].items.map(([, value]) => value.$), [
+    'data.procText', 'data.sourceText', 'data.loginText', 'data.webuiText',
+    'data.onebotText', 'data.qrText', 'data.versionText',
   ])
-  assert.ok(!JSON.stringify(up).includes('copy-'))
+})
+
+test('control buttons stay in the same order in both languages', () => {
+  for (const locale of ['zh-CN', 'en-US']) {
+    const { children } = statusPanel({}, { ...caps, locale })
+    assert.deepEqual(actions(children[3].items), ['start', 'stop', 'restart', 'refresh'])
+    assert.deepEqual(actions(children[4].items), ['open-qr', 'open-log'])
+  }
+})
+
+test('no panel forces a custom accent, card or typography', () => {
+  for (const render of [statusPanel, qrPanel, logPanel]) {
+    assert.doesNotMatch(JSON.stringify(render({}, caps)), /"(?:style|accent|collapsible|copy-webui|copy-onebot)"/)
+  }
 })
 
 test('QR page removes the image and save action after login or expiry', () => {
@@ -56,15 +51,10 @@ test('log alert tab is newest first and does not mutate the source', () => {
   assert.equal(logData([], false).alerts[0].title, 'No recent alerts')
 })
 
-test('panels negotiate enhanced components and keep v1 layouts available', () => {
-  for (const locale of ['zh-CN', 'en-US']) {
-    for (const [render, component] of [[statusPanel, 'collapsible'], [logPanel, 'tabs'], [qrPanel, 'badge']]) {
-      const modern = render({}, { locale, components: [component] })
-      const legacy = render({}, { locale, components: [] })
-      assert.equal(modern.v, 2)
-      assert.equal(legacy.v, undefined)
-      assert.doesNotMatch(JSON.stringify(legacy), /"(?:tabs|collapsible|style|accent)"/)
-      if (component !== 'badge') assert.ok(modern.children.some(node => node.type === component))
-    }
-  }
+test('log filtering uses native tabs when available and falls back to a simple list', () => {
+  const modern = logPanel({}, caps)
+  const legacy = logPanel({}, { ...caps, components: [] })
+  assert.ok(modern.children.some(node => node.type === 'tabs'))
+  assert.equal(legacy.v, undefined)
+  assert.ok(legacy.children.some(node => node.type === 'list'))
 })
