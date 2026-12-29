@@ -2,7 +2,7 @@
 
 在 [dsh-go](https://github.com/ccch1mneyyy/dsh-Go) 手机 App 里**可靠地启停 LLBot / LuckyLilliaBot** 的原生插件。
 
-输入框上方有一个 `LLB` 状态条（点开主面板）和一个 `LLB` 胶囊；面板里可以启动 / 停止 / 重启、看进程树与端口、扫码登录、看脱敏日志、复制 WebUI / OneBot 地址和诊断信息。
+输入框上方有一个 `LLB` 状态条（点开主面板）和一个 `LLB` 胶囊；面板里可以启动 / 停止 / 重启、看进程树与端口、扫码登录、看脱敏日志、看 WebUI / OneBot 服务状态和复制诊断信息。
 用的是 **direct 纯协议**：不装 QQ 客户端、不用 Xvfb、不用 root / chroot、不注入进程。
 
 > 配套的 QQ + SnowLuma 版：[Xie-ZJY/dsh-go-qq-chain](https://github.com/Xie-ZJY/dsh-go-qq-chain)
@@ -56,13 +56,14 @@ dsh plugin --profile web remove local-llbot-control
 
 | 位置 | 内容 |
 |---|---|
-| **LLB 控制** | 状态、进程树（主控 / 管理 / 实例）、来源（本插件或外部启动）、登录账号、WebUI、OneBot、二维码、版本；一行建议；按钮：启动 / 停止 / 重启 / 刷新 / 二维码 / 日志 / 复制 WebUI / 复制 OneBot |
-| **登录二维码** | 扫码二维码（自动刷新）；刷新二维码 / 存到 Download |
-| **LLB 日志** | 最近日志（过滤聊天内容、二维码 URL、验证链接，令牌打码）；重启 / 刷新 / 复制诊断 |
+| **LLBot 控制台** | 并排显示 LLBot 与 QQ 状态，根据状态提供启停、重启、刷新、扫码和日志入口。WebUI / OneBot 只展示状态和端口，展开「运行详情」查看进程号、启动来源和版本。 |
+| **登录二维码** | 等待时可先打开页面，二维码生成后自动显示。仅有码时提供保存，登录后自动收起图片。 |
+| **运行日志** | 最近 16 条脱敏日志，最新在前。按常见日志级别与关键词标出错误和警告，可刷新、复制诊断或重启。 |
 | **状态条** | 输入框上方一行 `LLB 运行中·已登录` / `LLB 待扫码` / `LLB 已停止` 等，点开主面板 |
 | **胶囊** | 输入框上方 `LLB`，直接打开主面板 |
 
-入口同时出现在对话详情页「插件」页签、全部功能、聊天页「插件」弹层。
+三个面板均可在对话详情页「插件」页签和全部功能打开，控制台也可从聊天页「插件」弹层进入。
+支持 v2 的客户端可折叠运行详情、单独查看错误和警告；旧版自动改为平铺详情和单列日志。
 
 ## 路径
 
@@ -100,7 +101,7 @@ dsh plugin --profile web remove local-llbot-control
 | 输入框上方看不到 `LLB` | 确认 `dsh plugin --profile web list` 里有它；在 App「引擎」页重启引擎；确认是本机 dsh-go bridge 环境 |
 | 启动后一直「未起」 | 点「日志」看 `llbot-control.log`；常见是 LLBot 目录不对或 `LLBOT_DIR` 没设、端口被占用 |
 | 登录不了 / 一直重试 | 看日志是否 `auth_token 未配置` / `校验失败`；在 WebUI 填 Token 或切换签名线路；检查 QQ 是否被风控 |
-| 二维码过期 | 面板自动刷新；也可点「刷新二维码」，或等 LLBot 重新生成 |
+| 二维码过期 | 面板自动刷新；也可点「刷新」，或等 LLBot 重新生成 |
 | OneBot 3001 未起 | 等 QQ 登录成功；服务只在登录后开；还不行就点「重启」 |
 | 重启引擎后显示运行中 | 这是有意保留的：LLBot 继续跑，插件自动接管；要停就点「停止」 |
 | 之前外部启动过 LLBot | 同样能识别和接管；日志面板会从 LLBot 自己的日志文件兜底读取 |
@@ -111,7 +112,7 @@ dsh plugin --profile web remove local-llbot-control
 - `lib/controller.js`：启停互斥、进程归属、就绪等待与状态切换。
 - `lib/processes.js`、`lib/endpoints.js`：进程表识别、信号复核、端口配置和探测。
 - `lib/runtime-info.js`、`lib/logparse.js`：日志增量读取、登录状态、二维码和版本。
-- `lib/index.js`、`lib/views.js`、`lib/feed.js`：动作注册、双语展示、面板和状态条共享轮询。
+- `lib/index.js`、`lib/panels.js`、`lib/views.js`、`lib/feed.js`：动作注册、原生布局、双语展示、面板和状态条共享轮询。
 
 测试使用临时目录里的假 LLBot，不需要 QQ 账号。打包需 Python 3，仅包含插件运行文件、说明和许可证。
 

@@ -1,6 +1,6 @@
 {
   "name": "local-llbot-control",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
@@ -26,8 +26,8 @@
   "dshGo": {
     "v": 1,
     "title": {
-      "zh": "LLB 控制",
-      "en": "LLB control"
+      "zh": "LLBot 控制台",
+      "en": "LLBot control"
     },
     "icon": "robot",
     "wants": [],
@@ -57,8 +57,8 @@
         {
           "id": "llb-status",
           "title": {
-            "zh": "LLB 控制",
-            "en": "LLB control"
+            "zh": "LLBot 控制台",
+            "en": "LLBot control"
           },
           "icon": "robot",
           "placement": [
@@ -82,8 +82,8 @@
         {
           "id": "llb-log",
           "title": {
-            "zh": "LLB 日志",
-            "en": "LLB log"
+            "zh": "运行日志",
+            "en": "LLBot logs"
           },
           "icon": "document",
           "placement": [
